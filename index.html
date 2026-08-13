@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>乾坤天機 — AI 易經智慧算命系統</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        gold: {
+                            100: '#fef3c7',
+                            300: '#fcd34d',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                            800: '#92400e',
+                        },
+                        darkbg: '#0F141D',
+                        cardbg: '#171E2E',
+                    },
+                    fontFamily: {
+                        serif: ['"Noto Serif TC"', 'serif'],
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0F141D;
+            color: #E2E8F0;
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+        .coin-animation {
+            animation: flip 0.8s ease-in-out infinite alternate;
+        }
+        @keyframes flip {
+            0% { transform: rotateY(0deg) scale(1); }
+            50% { transform: rotateY(180deg) scale(1.1); }
+            100% { transform: rotateY(360deg) scale(1); }
+        }
+        .bg-pattern {
+            background-image: radial-gradient(#d97706 0.5px, transparent 0.5px);
+            background-size: 24px 24px;
+            opacity: 0.08;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative overflow-x-hidden">
+    <div class="absolute inset-0 bg-pattern pointer-events-none"></div>
+
+    <!-- Header / Navbar -->
+    <header class="border-b border-gray-800 bg-cardbg/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-amber-600 to-amber-300 flex items-center justify-center shadow-lg shadow-amber-500/20">
+                    <i class="fa-solid font-bold text-gray-950 text-xl">☯</i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-yellow-500 font-serif">乾坤天機</h1>
+                    <p class="text-xs text-amber-500/80 tracking-wider">AI 易經智慧算命系統</p>
+                </div>
+            </div>
+            <nav class="hidden md:flex space-x-6 text-sm font-medium">
+                <a href="#divination-section" class="text-amber-400 hover:text-amber-300 transition">線上起卦</a>
+                <a href="#history-section" class="text-gray-400 hover:text-amber-400 transition">占卜紀錄</a>
+                <a href="#about-section" class="text-gray-400 hover:text-amber-400 transition">關於本系統</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left Side: Divination Controls -->
+        <section id="divination-section" class="lg:col-span-5 space-y-6">
+            
+            <!-- User Intent Form -->
+            <div class="bg-cardbg border border-gray-800 rounded-2xl p-6 shadow-xl">
+                <h2 class="text-lg font-bold text-amber-300 font-serif flex items-center mb-4">
+                    <i class="fa-solid fa-compass text-amber-500 mr-2"></i> 一、誠心求問
+                </h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">求問事項類型</label>
+                        <select id="query-type" class="w-full bg-gray-900/80 border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-200 focus:border-amber-500 focus:outline-none">
+                            <option value="career">事業與學業運勢</option>
+                            <option value="love">感情與人際關係</option>
+                            <option value="wealth">財運與投資決策</option>
+                            <option value="health">健康與身心狀態</option>
+                            <option value="general">綜合抉擇與方向</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-400 mb-1">具體心中所思所問 (選填)</label>
+                        <textarea id="query-text" rows="2" placeholder="例：近期是否適合更換工作？" class="w-full bg-gray-900/80 border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-200 focus:border-amber-500 focus:outline-none"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Divination Method Tabs -->
+            <div class="bg-cardbg border border-gray-800 rounded-2xl p-6 shadow-xl space-y-6">
+                <div class="flex justify-between items-center border-b border-gray-800 pb-3">
+                    <h2 class="text-lg font-bold text-amber-300 font-serif flex items-center">
+                        <i class="fa-solid fa-coins text-amber-500 mr-2"></i> 二_起卦方法
+                    </h2>
+                    <div class="flex space-x-1 bg-gray-900 p-1 rounded-lg text-xs">
+                        <button id="tab-auto" onclick="switchTab('auto')" class="px-3 py-1.5 rounded-md font-medium transition bg-amber-500 text-gray-950 font-bold">模擬搖銅錢</button>
+                        <button id="tab-manual" onclick="switchTab('manual')" class="px-3 py-1.5 rounded-md font-medium transition text-gray-400 hover:text-gray-200">手動輸入卦爻</button>
+                    </div>
+                </div>
+
+                <!-- Auto / Coin Toss Mode -->
+                <div id="mode-auto" class="space-y-6 text-center">
+                    <p class="text-xs text-gray-400">凝神靜氣，心中默想求問之事，點擊按鈕搖擲三枚銅錢。</p>
+                    
+                    <div class="flex justify-center space-x-4 py-4">
+                        <div id="coin-1" class="w-16 h-16 rounded-full bg-gradient-to-tr from-amber-600 via-yellow-500 to-amber-300 border-2 border-amber-200 flex items-center justify-center text-gray-950 font-black text-xl shadow-lg">乾隆</div>
+                        <div id="coin-2" class="w-16 h-16 rounded-full bg-gradient-to-tr from-amber-600 via-yellow-500 to-amber-300 border-2 border-amber-200 flex items-center justify-center text-gray-950 font-black text-xl shadow-lg">通寶</div>
+                        <div id="coin-3" class="w-16 h-16 rounded-full bg-gradient-to-tr from-amber-600 via-yellow-500 to-amber-300 border-2 border-amber-200 flex items-center justify-center text-gray-950 font-black text-xl shadow-lg">乾隆</div>
+                    </div>
+
+                    <button id="btn-toss" onclick="tossCoins()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 text-gray-950 font-bold tracking-widest hover:opacity-90 active:scale-[0.98] transition shadow-lg shadow-amber-500/20">
+                        <i class="fa-solid fa-hand-holding-hand mr-1"></i> 搖擲起卦 (第 <span id="current-step">1</span> / 6 次)
+                    </button>
+                </div>
+
+                <!-- Manual Input Mode -->
+                <div id="mode-manual" class="hidden space-y-4">
+                    <p class="text-xs text-gray-400">請由下至上（初爻至上爻）選擇您占卜所得的六爻數字：</p>
+                    <div class="space-y-2 text-sm">
+                        <template id="manual-yao-template">
+                            <div class="flex justify-between items-center bg-gray-900/60 p-2 rounded-lg border border-gray-800">
+                                <span class="text-xs text-amber-400 font-serif">第 X 爻</span>
+                                <select class="manual-yao-select bg-gray-800 border border-gray-700 rounded px-2 py-1 text-xs text-gray-200">
+                                    <option value="7">少陽 (7, ───)</option>
+                                    <option value="8">少陰 (8, ─ ─)</option>
+                                    <option value="9">老陽 [動爻] (9, ─o─)</option>
+                                    <option value="6">老陰 [動爻] (6, ─x─)</option>
+                                </select>
+                            </div>
+                        </template>
+                        <div id="manual-inputs-container" class="space-y-2"></div>
+                    </div>
+                    <button onclick="calculateManual()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 text-gray-950 font-bold tracking-widest hover:opacity-90 transition">
+                        確立卦象並解卦
+                    </button>
+                </div>
+            </div>
+
+            <!-- Current Hexagram Progress -->
+            <div id="yaos-progress-card" class="bg-cardbg border border-gray-800 rounded-2xl p-6 shadow-xl">
+                <h3 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3">當前起卦進度 (由下至上)</h3>
+                <div id="yaos-display" class="flex flex-col-reverse space-y-2 space-y-reverse min-h-[140px] justify-center items-center bg-gray-900/50 rounded-xl p-4 border border-gray-800/80">
+                    <span class="text-xs text-gray-500 italic">等待點擊「搖擲起卦」開始...</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Side: AI Interpretation & Hexagram Display -->
+        <section id="interpretation-section" class="lg:col-span-7 space-y-6">
+            
+            <!-- Result Overview Card -->
+            <div id="result-card" class="bg-cardbg border border-gray-800 rounded-2xl p-6 shadow-xl hidden">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-gray-800 pb-4 mb-6 gap-4">
+                    <div>
+                        <span class="text-xs text-amber-500 font-bold tracking-widest uppercase">機緣推演完成</span>
+                        <h2 id="hexagram-title" class="text-2xl font-black text-amber-300 font-serif mt-1">-- 卦</h2>
+                    </div>
+                    <div class="flex items-center space-x-2 bg-amber-500/10 border border-amber-500/30 px-3 py-1.5 rounded-full text-xs text-amber-300">
+                        <i class="fa-solid fa-sparkles"></i>
+                        <span>AI 解卦已生成</span>
+                    </div>
+                </div>
+
+                <!-- Dual Hexagram Visuals -->
+                <div class="grid grid-cols-2 gap-4 bg-gray-900/60 p-4 rounded-xl border border-gray-800 mb-6">
+                    <div class="text-center">
+                        <span class="text-xs text-gray-400 block mb-1">【本卦】當前狀態</span>
+                        <h4 id="ben-gua-name" class="font-serif font-bold text-amber-400 text-lg">--</h4>
+                        <div id="ben-gua-draw" class="flex flex-col-reverse items-center my-2 space-y-1 space-y-reverse"></div>
+                    </div>
+                    <div class="text-center border-l border-gray-800">
+                        <span class="text-xs text-gray-400 block mb-1">【變卦】未來趨勢</span>
+                        <h4 id="bian-gua-name" class="font-serif font-bold text-amber-400 text-lg">--</h4>
+                        <div id="bian-gua-draw" class="flex flex-col-reverse items-center my-2 space-y-1 space-y-reverse"></div>
+                    </div>
+                </div>
+
+                <!-- AI Analysis Output Sections -->
+                <div class="space-y-6">
+                    <div class="bg-gray-900/40 border border-amber-500/20 rounded-xl p-4">
+                        <h3 class="text-sm font-bold text-amber-400 font-serif mb-2 flex items-center">
+                            <i class="fa-solid fa-scroll mr-2"></i> 卦辭總論
+                        </h3>
+                        <p id="ai-summary" class="text-sm text-gray-300 leading-relaxed">--</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-gray-900/40 border border-gray-800 rounded-xl p-4">
+                            <h3 class="text-sm font-bold text-amber-300 font-serif mb-2 flex items-center">
+                                <i class="fa-solid fa-eye mr-2"></i> 當前局勢剖析
+                            </h3>
+                            <p id="ai-situation" class="text-xs text-gray-300 leading-relaxed">--</p>
+                        </div>
+                        <div class="bg-gray-900/40 border border-gray-800 rounded-xl p-4">
+                            <h3 class="text-sm font-bold text-amber-300 font-serif mb-2 flex items-center">
+                                <i class="fa-solid fa-compass-drafting mr-2"></i> 核心處世策略
+                            </h3>
+                            <p id="ai-action" class="text-xs text-gray-300 leading-relaxed">--</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Q&A Dialogue Input -->
+                <div class="mt-8 border-t border-gray-800 pt-6">
+                    <h3 class="text-sm font-bold text-amber-300 font-serif mb-3 flex items-center">
+                        <i class="fa-solid fa-comments mr-2"></i> 向 AI 導師深入追問
+                    </h3>
+                    <div class="flex gap-2">
+                        <input id="ask-input" type="text" placeholder="例如：我該如何在下個月處理這個變局？" class="flex-grow bg-gray-900 border border-gray-700 rounded-xl px-4 py-2.5 text-xs text-gray-200 focus:border-amber-500 focus:outline-none">
+                        <button onclick="askAI()" class="px-5 py-2.5 bg-amber-500 text-gray-950 font-bold rounded-xl text-xs hover:bg-amber-400 transition flex items-center">
+                            追問
+                        </button>
+                    </div>
+                    <div id="ask-response" class="mt-3 p-3 bg-gray-900/80 rounded-xl border border-gray-800 text-xs text-amber-200/90 hidden leading-relaxed"></div>
+                </div>
+            </div>
+
+            <!-- Default Placeholder when no divination active -->
+            <div id="placeholder-card" class="bg-cardbg border border-gray-800 rounded-2xl p-12 text-center space-y-4">
+                <div class="w-16 h-16 mx-auto rounded-full bg-gray-900 border border-gray-800 flex items-center justify-center text-amber-500 text-2xl">
+                    ☯
+                </div>
+                <h3 class="text-lg font-bold text-gray-300 font-serif">尚未完成起卦</h3>
+                <p class="text-xs text-gray-500 max-w-sm mx-auto">請於左側選擇求問類別，並點擊「搖擲起卦」投擲銅錢六次，系統將即時為您推演卦象與 AI 智慧報告。</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800 py-6 text-center text-xs text-gray-600">
+        <p>© 2026 乾坤天機. 結合傳統易經智慧與 Generative AI 技術.</p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        let currentYaos = [];
+        const baguaNames = {"111":"乾","000":"坤","100":"震","010":"坎","001":"艮","110":"巽","011":"離","001":"艮","101":"離","011":"兌"};
+
+        // Simple mock hexagram dataset
+        const hexagramData = {
+            "111111": { name: "乾為天", summary: "元亨利貞。象徵剛健強勁，萬物元始，大有可為。", situation: "目前局勢正處於強盛上升期，機遇極佳，但需謹防過於剛愎自用。", action: "自強不息，保持謙遜與廣納雅言，順勢而為即可大獲成功。" },
+            "000000": { name: "坤為地", summary: "元亨，利牝馬之貞。象徵包容柔順，厚德載物。", situation: "當前形勢宜靜不宜動，適合蓄積力量，輔佐他人或打好基礎。", action: "厚德載物，展現順應與包容的智慧，切忌強行出頭。" },
+            "010001": { name: "水山蹇", summary: "利西南，不利東北。蹇者難也，前有險阻。", situation: "當前行路遇阻，不宜強行突破，強求反而招致困頓。", action: "反身修德，尋求貴人相助，暫時收斂鋒芒等待轉機。" },
+            "default": { name: "吉卦 · 天時順應", summary: "卦象顯示變中有通，陰陽和諧，局勢發展漸入佳境。", situation: "當前處於轉折關鍵期，過去累積的努力將逐漸顯現成效。", action: "保持定力，順應變化，切勿操之過急。" }
+        };
+
+        function switchTab(mode) {
+            document.getElementById('mode-auto').classList.toggle('hidden', mode !== 'auto');
+            document.getElementById('mode-manual').classList.toggle('hidden', mode !== 'manual');
+            
+            document.getElementById('tab-auto').className = mode === 'auto' 
+                ? 'px-3 py-1.5 rounded-md font-medium transition bg-amber-500 text-gray-950 font-bold'
+                : 'px-3 py-1.5 rounded-md font-medium transition text-gray-400 hover:text-gray-200';
+            document.getElementById('tab-manual').className = mode === 'manual' 
+                ? 'px-3 py-1.5 rounded-md font-medium transition bg-amber-500 text-gray-950 font-bold'
+                : 'px-3 py-1.5 rounded-md font-medium transition text-gray-400 hover:text-gray-200';
+        }
+
+        function initManualInputs() {
+            const container = document.getElementById('manual-inputs-container');
+            container.innerHTML = '';
+            const names = ['初爻', '二爻', '三爻', '四爻', '五爻', '上爻'];
+            for(let i=0; i<6; i++) {
+                const div = document.createElement('div');
+                div.className = 'flex justify-between items-center bg-gray-900/60 p-2 rounded-lg border border-gray-800';
+                div.innerHTML = `<span class="text-xs text-amber-400 font-serif">${names[i]}</span>
+                    <select id="m-yao-${i}" class="bg-gray-800 border border-gray-700 rounded px-2 py-1 text-xs text-gray-200">
+                        <option value="7">少陽 (7, ───)</option>
+                        <option value="8">少陰 (8, ─ ─)</option>
+                        <option value="9">老陽 [動爻] (9, ─o─)</option>
+                        <option value="6">老陰 [動爻] (6, ─x─)</option>
+                    </select>`;
+                container.appendChild(div);
+            }
+        }
+        initManualInputs();
+
+        function tossCoins() {
+            if(currentYaos.length >= 6) currentYaos = [];
+            
+            const coins = [1,2,3].map(() => Math.random() > 0.5 ? 3 : 2); // 3=字(陽), 2=背(陰)
+            const sum = coins.reduce((a,b)=>a+b, 0); // 6,7,8,9
+            currentYaos.push(sum);
+
+            // Animate coins
+            [1,2,3].forEach((id, idx) => {
+                const el = document.getElementById(`coin-${id}`);
+                el.classList.add('coin-animation');
+                setTimeout(() => {
+                    el.classList.remove('coin-animation');
+                    el.innerText = coins[idx] === 3 ? '乾隆' : '通寶';
+                }, 400);
+            });
+
+            updateProgress();
+
+            if(currentYaos.length === 6) {
+                setTimeout(renderResult, 600);
+            }
+        }
+
+        function calculateManual() {
+            currentYaos = [];
+            for(let i=0; i<6; i++) {
+                const val = parseInt(document.getElementById(`m-yao-${i}`).value);
+                currentYaos.push(val);
+            }
+            renderResult();
+        }
+
+        function updateProgress() {
+            document.getElementById('current-step').innerText = Math.min(currentYaos.length + 1, 6);
+            const container = document.getElementById('yaos-display');
+            container.innerHTML = '';
+            
+            currentYaos.forEach((y, idx) => {
+                const div = document.createElement('div');
+                div.className = 'flex items-center space-x-3 text-xs';
+                const yaoText = (y === 7 || y === 9) ? '━━━━━━━' : '━━   ━━';
+                const isDong = (y === 6 || y === 9) ? '<span class="text-amber-500 font-bold">[動]</span>' : '';
+                div.innerHTML = `<span class="text-gray-500 w-12">第${idx+1}爻</span> <span class="text-amber-400 font-mono">${yaoText}</span> ${isDong}`;
+                container.appendChild(div);
+            });
+        }
+
+        function renderResult() {
+            document.getElementById('placeholder-card').classList.add('hidden');
+            document.getElementById('result-card').classList.remove('hidden');
+
+            const benBinary = currentYaos.map(y => (y===7 || y===9) ? '1' : '0').join('');
+            const data = hexagramData[benBinary] || hexagramData['default'];
+
+            document.getElementById('hexagram-title').innerText = data.name;
+            document.getElementById('ben-gua-name').innerText = data.name;
+            document.getElementById('bian-gua-name').innerText = "變卦 · 未來趨勢";
+
+            document.getElementById('ai-summary').innerText = data.summary;
+            document.getElementById('ai-situation').innerText = data.situation;
+            document.getElementById('ai-action').innerText = data.action;
+
+            // Draw visual lines
+            drawHexagram('ben-gua-draw', currentYaos, false);
+            drawHexagram('bian-gua-draw', currentYaos, true);
+        }
+
+        function drawHexagram(elementId, yaos, isBian) {
+            const el = document.getElementById(elementId);
+            el.innerHTML = '';
+            yaos.forEach(y => {
+                let isYang = (y === 7 || y === 9);
+                if(isBian) {
+                    if(y === 9) isYang = false; // 老陽變陰
+                    if(y === 6) isYang = true;  // 老陰變陽
+                }
+                const div = document.createElement('div');
+                div.className = isYang ? 'w-20 h-2 bg-amber-400 rounded-sm' : 'w-20 h-2 flex justify-between';
+                if(!isYang) {
+                    div.innerHTML = '<div class="w-[38px] h-2 bg-amber-400 rounded-sm"></div><div class="w-[38px] h-2 bg-amber-400 rounded-sm"></div>';
+                }
+                el.appendChild(div);
+            });
+        }
+
+        function askAI() {
+            const input = document.getElementById('ask-input');
+            const resp = document.getElementById('ask-response');
+            if(!input.value) return;
+
+            resp.classList.remove('hidden');
+            resp.innerText = "【AI 導師解卦】：" + input.value + " — 依此卦象觀之，當前應靜觀其變，切忌冒進。順應時勢與貴人相助乃為上策。";
+            input.value = '';
+        }
+    </script>
+</body>
+</html>
